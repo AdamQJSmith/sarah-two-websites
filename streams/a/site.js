@@ -15,7 +15,7 @@ const ROUTES = {
   hero:   { d: { stops: [], out: 'R' }, m: { stops: [['.hero-t', 'R', .3], ['.hero-t', 'R', .85]], out: 'R' } },
   intro:  { d: { stops: [['.im', .94, .16], ['.im', .9, .5], ['.im', .16, .76], ['.im', .8, .95]], out: 'R' }, m: { stops: [['.t', 'R', .4], ['.im', .93, .2], ['.im', .82, .5], ['.im', .12, .72]], out: 'R' } },
   when:   { d: { stops: [['R', 'b1.1']], out: .9 }, m: R0 },
-  book:   { d: { stops: [], end: '.bow' }, m: { stops: [['.lead:not([hidden])', 'R', .8]], end: '.bow' } },
+  book:   { d: { stops: [], end: '.thread i' }, m: { stops: [['.lead:not([hidden])', 'R', .8]], end: '.thread i' } },
   room:   { tab: 1, d: { stops: [['.im', .3, -.07], ['.im', .9, .22], ['.im', .16, .62], ['.im', .8, .95]], out: 'R' }, m: { stops: [...toR, ['.im', .9, .16], ['.im', .14, .6], ['.im', .8, .97]], out: 'R' } },
   ways:   { d: { stops: [['R', 'b1.35'], [.62, 'b.48']], out: .33 }, m: { stops: [['R', .5]], out: 'R' } },
   lead:   { tab: 1, d: { stops: [['.im', .1, '-30px'], ['.im', .09, .34], ['.im', .5, .72], ['.im', .9, .92]], out: 'R' }, m: { stops: [...toR, ['.im', .96, .2], ['.im', .86, .66], ['.im', .14, .74], ['.im', .97, .93]], out: 'R' } },
@@ -68,7 +68,7 @@ function measure() {
       const b = ph.getBoundingClientRect(), iw = +ph.getAttribute('width'), ih = +ph.getAttribute('height'), k = Math.max(b.width / iw, b.height / ih), nw = iw * k, nh = ih * k, x = f => b.right - B.left - (1 - f) * nw, y = f => b.bottom - B.top - (1 - f) * nh;
       const w0 = nw * .0205, grow = nh * .065, A = [x(.8958), y(.935)], P = [x(.8898), y(1)], doors = $$('.door', sec), boxes = doors.map(d => { const b = d.getBoundingClientRect(); return { l: b.left - B.left, r: b.right - B.left, t: b.top - B.top, b: b.bottom - B.top, h: b.height }; });
       const dps = doors.map(d => { const b = $('.dp', d).getBoundingClientRect(); return { t: b.top - B.top, h: b.height }; }), out = m ? w - 12 : w - gut, together = m ? [[w - gut - 12, P[1] + (boxes[0].t - P[1]) * .4], [out, boxes[0].t - 6]] : [];
-      const add = (pts, W, tail, spin) => part.strands.push({ S: line(pts, 344, { photo: true }), W, w0, grow, start: 344, hold: 1, tail, spin }); part.knot = m ? null : P;
+      const add = (pts, W, tail, spin) => part.strands.push({ S: line(pts, 344, { photo: true }), W, w0, grow, start: 344, hold: 1, tail, spin });
       doors.forEach((d, i) => { const b = boxes[i];
         if (m) add([A, P, ...together, ...(i ? [[out, b.t - 12, [0, 40]]] : []), [out - 25, b.t + b.h * .5, [0, b.h * .7]], [out - 25, b.t + b.h * .78, [0, 12]]], 7.5, 1, i * 90);
         else { const pr = parseFloat(getComputedStyle(d).paddingRight), dx = b.r - (i < 3 ? pr * .52 : pr * .72), e = dps[i], fall = b.t - P[1]; add([A, [...P, [-10, fall * (1 + .5 * i)]], [dx, b.t + 24, [0, fall * (1.9 - .25 * i)]], [dx - 5, (b.t + e.t) / 2 + 20], [dx, e.t + e.h * .56, [2, 30]]], 13, 1, 130 + i * 170); } });
@@ -77,14 +77,13 @@ function measure() {
       let pts = [[px, 0]];
       if (R.tab) { const t = $('.tabs .tab[aria-current],.more .tab[aria-current]').getBoundingClientRect(); pts = [[t.left - B.left + t.width / 2, 0]]; }
       pts.push(...r.stops.map(spot));
-      if (r.end) { const b = $(r.end, sec).getBoundingClientRect(), ex = b.left - B.left + b.width / 2, ey = b.top - B.top + b.height * .4; if (!m) pts.push([(pts[0][0] + ex) / 2, ey * .42]); pts.push([ex, ey]); }
+      if (r.end) { const b = $(r.end, sec).getBoundingClientRect(), ex = b.left - B.left + b.width / 2, ey = b.top - B.top; if (!m) pts.push([(pts[0][0] + ex) / 2, ey * .42]); pts.push([ex, ey]); }
       else if (!R.tail) { pts.push([X(r.out), h]); }
       px = pts.at(-1)[0]; const S = line(pts, len, { loop: R.loop, soft: R.tab }); len = S.at(-1).L;
       part.strands.push({ S, W, hold: R.tab, end: !!r.end, tail: R.tail });
     }
     part.to = Math.max(...part.strands.map(s => s.S.at(-1).L)); parts.push(part);
-    while ($$('g:not(.knot)', svg).length < part.strands.length) { const g = document.createElementNS(NS, 'g'); g.innerHTML = '<path class="r-s"/><path class="r-b"/><path class="r-f"/>'; svg.prepend(g); }
-    if (part.knot) { let k = $('.knot', svg); if (!k) { k = document.createElementNS(NS, 'g'); k.setAttribute('class', 'knot'); k.innerHTML = '<path class="r-f" d="M-12-9C-5-14 6-14 13-8c4 6 4 13 0 19-7 6-18 6-25 0-4-6-4-14 0-20z"/><path class="r-b" d="M-6-10c5 5 7 14 3 22l-3-1c3-7 1-14-3-19zM5-11c4 5 5 13 2 21l-2 1c2-8 1-15-3-21z"/>'; svg.append(k); } k.setAttribute('transform', `translate(${N(part.knot[0] - 1)} ${N(part.knot[1] + 5)}) rotate(8)`); } else $('.knot', svg)?.remove();
+    while ($$('g', svg).length < part.strands.length) { const g = document.createElementNS(NS, 'g'); g.innerHTML = '<path class="r-s"/><path class="r-b"/><path class="r-f"/>'; svg.prepend(g); }
     svg.strands = part.strands;
   }
 }
@@ -107,6 +106,20 @@ function draw(p) {
     const [shp, bk, fr] = p.svg.childNodes[k].children; bk.setAttribute('d', out.b); fr.setAttribute('d', out.f); shp.setAttribute('d', sh[0].length > 1 ? 'M' + sh[0].join('L') + 'L' + sh[1].reverse().join('L') + 'Z' : '');
   });
 }
+/* ---------- the end of the ribbon ----------
+   It slips behind the letter, comes out through a slit in the paper and ends loose across the top of the sheet. The end is free, so it stirs a little when the page moves. */
+const flap = $('.thread'); let loose = 0, since = 0, slitAt = 1e9;
+function tail() {
+  const w = flap.clientWidth, h = flap.clientHeight, W = small.matches ? 10 : 17, B = [[.52, .3], [.48, .78], [.4, .86], [.31, .5], [.22, .14], [.16, .12], [.08, .6]].map(p => [p[0] * w, p[1] * h]), S = []; let L = 0;
+  slitAt = $('i', flap).getBoundingClientRect().top + scrollY;
+  for (let s = 0; s < 2; s++) for (let j = s ? 1 : 0; j <= 50; j++) { const t = j / 50, u = 1 - t, [x, y] = [0, 1].map(c => u * u * u * B[s * 3][c] + 3 * u * u * t * B[s * 3 + 1][c] + 3 * u * t * t * B[s * 3 + 2][c] + t * t * t * B[s * 3 + 3][c]), q = S.at(-1); if (q) L += Math.hypot(x - q[0], y - q[1]); S.push([x, y, L]); }
+  const n = Math.round((calm ? 1 : 1 - (1 - loose) ** 3) * (S.length - 1)), o = { f: '', b: '' }, sh = [[], []], A = calm ? 0 : amp, at = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1); let a = [], b = [], face = null;
+  const flush = () => { if (a.length > 1) o[face] += 'M' + a.join('L') + 'L' + b.reverse().join('L') + 'Z'; a = []; b = []; };
+  for (let i = 0; n > 1 && i <= n; i++) { const p = S[i], q = S[Math.min(100, i + 1)], r = S[Math.max(0, i - 1)], l = Math.hypot(q[0] - r[0], q[1] - r[1]) || 1, x = (q[0] - r[0]) / l, y = (q[1] - r[1]) / l, t = p[2] / L, c = Math.cos(t * 4.15 - .1), k = W / 2 * Math.max(.17, Math.abs(c)), f = c > 0 ? 'f' : 'b', dy = A * .7 * t * t * Math.sin(t * 5 + 1), cut = i === n ? W * .8 : 0;
+    const e = [p[0] - y * k + x * cut, p[1] + dy + x * k + y * cut], g = [p[0] + y * k, p[1] + dy - x * k]; if (face && f !== face) { a.push(at(e)); b.push(at(g)); flush(); } face = f; a.push(at(e)); b.push(at(g)); sh[0].push(at([e[0] + 2, e[1] + 4])); sh[1].push(at([g[0] + 2, g[1] + 4])); }
+  flush(); const [sl, sd, bk, fr] = $('svg', flap).children, z = W * .9;
+  sl.setAttribute('d', `M${-z} 0Q0 ${-W * .2} ${z} 0Q0 ${W * .16} ${-z} 0Z`); sl.setAttribute('transform', `translate(${at(S[0])}) rotate(30)`); bk.setAttribute('d', o.b); fr.setAttribute('d', o.f); sd.setAttribute('d', sh[0].length ? 'M' + sh[0].join('L') + 'L' + sh[1].reverse().join('L') + 'Z' : '');
+}
 const goal = () => { const max = document.documentElement.scrollHeight - innerHeight; return calm ? 1e9 : scrollY + innerHeight * (.72 + .3 * Math.min(1, scrollY / Math.max(1, max))); };
 function frame(now) {
   raf = 0; const g = goal(); t0 ||= now; pour = calm ? 1 : Math.min(1, (now - t0) / 1700); pour = pour < 1 ? 1 - (1 - pour) ** 2 : 1;
@@ -114,10 +127,11 @@ function frame(now) {
   vel += -amp * .055; vel *= .93; amp += vel; if (Math.abs(amp) < .06 && Math.abs(vel) < .06) amp = vel = 0;
   const a = scrollY - 120, b = scrollY + innerHeight + 120;
   for (const p of parts) if ((p.top < b && p.top + p.h > a) || (p.top + p.h <= a && !p.done)) draw(p);
-  if (tip < g - 1 || amp || vel || pour < 1) raf = requestAnimationFrame(frame);
+  let out = false; if (flap) { if (tip >= slitAt && loose < 1) { since ||= now; loose = Math.min(1, (now - since) / 1100); out = loose < 1; } if (slitAt < b && slitAt > a - 200) tail(); }
+  if (tip < g - 1 || amp || vel || pour < 1 || out) raf = requestAnimationFrame(frame);
 }
 const kick = () => { raf ||= requestAnimationFrame(frame); };
-function relay() { measure(); parts.forEach(draw); kick(); }
+function relay() { measure(); if (flap) tail(); parts.forEach(draw); kick(); }
 if (svgs.length) {
   addEventListener('scroll', () => { const d = scrollY - last; last = scrollY; if (!calm) vel = Math.max(-3.2, Math.min(3.2, vel + d * .012)); kick(); }, { passive: true });
   let t; const later = () => { clearTimeout(t); t = setTimeout(relay, 90); };
