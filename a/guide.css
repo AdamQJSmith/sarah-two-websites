@@ -43,10 +43,10 @@ a{color:inherit;text-decoration-thickness:.07em;text-underline-offset:.2em}a:hov
 section{position:relative;display:flow-root;overflow-x:clip}.wrap{position:relative;max-width:88rem;margin:auto;padding:var(--gap) var(--pad)}
 .creek{background:var(--creek);color:var(--foam)}.mist{background:var(--mist)}.foam{background:var(--foam)}.mango{background:var(--mango)}.fern{background:var(--fern);color:var(--foam)}.petal{background:var(--petal)}.wine{background:var(--wine);color:var(--foam)}
 .rib,.split{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.f{fill:var(--ribbon)}.b{fill:var(--ribbon-back)}.wine .b{fill:#a30c1d}
-.petal:has(>.into){position:relative;overflow-x:clip}.into{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.s{fill:#3d101a33}
+.petal:has(>.into){position:relative;overflow-x:clip}.into{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}.s{fill:#3d101a33}
 /* her photographs on a piece of the ribbon */
 .hung{position:relative;display:flex;gap:.9rem;width:max-content;padding:1.5rem 1.1rem .4rem}.hung b{position:relative;transform-origin:50% 0;transform:rotate(-2deg)}.hung b:nth-of-type(2){transform:translateY(.4rem) rotate(1.2deg)}.hung b:nth-of-type(3){transform:rotate(-.8deg)}.hung b::before{content:"";position:absolute;z-index:1;left:calc(50% - .24rem);top:-.8rem;width:.48rem;height:1.35rem;border-radius:2px;background:#c98d4a;box-shadow:0 0 0 1px #0003,inset 0 -.5rem 0 #b57a39}.hung img{display:block;width:clamp(4.1rem,8.4vw,6.6rem);height:auto;aspect-ratio:4/5;object-fit:cover;border:.3rem solid #fff;box-shadow:0 6px 16px #0005}
-.thread{position:absolute;inset:0 0 auto;height:clamp(3.6rem,7vw,5rem);pointer-events:none}.thread i{position:absolute;left:52%;top:30%}.thread svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.thread{position:absolute;inset:0 0 auto;height:clamp(3.6rem,7vw,5rem);pointer-events:none}
 /* links that act are ribbon ends */
 .tag{position:relative;display:inline-block;z-index:1;border:0;background:none;color:#fff;font:700 1em/1.15 var(--text);text-decoration:none;padding:.95em 2.6em 1em 1.3em;cursor:pointer;text-align:left}
 .tag::before{content:"";position:absolute;inset:0;background:var(--ribbon);clip-path:polygon(0 0,100% 0,calc(100% - 1.15em) 50%,100% 100%,0 100%);transform-origin:0 50%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}.tag:hover::before{transform:scaleX(1.04)}.tag span{position:relative}

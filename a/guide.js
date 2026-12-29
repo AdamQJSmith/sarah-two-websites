@@ -18,6 +18,9 @@
 
   // her ribbon: it turns as it goes, so its width and its colour change along the way
   const curve = (P, k = 40) => { const out = []; for (let i = 0; i < P.length - 1; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)]; for (let j = 0; j < k; j++) { const t = j / k, f = (q) => .5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t); out.push([f(0), f(1)]) } } out.push(P.at(-1)); return out }
+  // round arcs through the points, level at every top and bottom
+  const arcs = (P) => { const d = (i) => { const o = P[i], a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], v = [0, 1].map((c) => (i && i < P.length - 1 && (a[c] - o[c]) * (b[c] - o[c]) >= 0 ? 0 : b[c] - a[c])), l = Math.hypot(...v) || 1; return v.map((n) => n / l) }, out = [P[0]]
+    for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], u = d(i), v = d(i + 1), far = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let j = 1; j <= 40; j++) { const t = j / 40, t2 = t * t, t3 = t2 * t; out.push([0, 1].map((c) => (2 * t3 - 3 * t2 + 1) * a[c] + (t3 - 2 * t2 + t) * u[c] * far + (3 * t2 - 2 * t3) * b[c] + (t3 - t2) * v[c] * far)) } } return out }
   const long = (p) => p.reduce((n, q, i) => (i ? n + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0), 0)
   const ribbon = (P, W, ph, end) => { const pts = end ? P : curve(P), T = end && long(pts), out = [], sh = [[], []]; let L = 0, side = [], other = [], face = null; const flush = () => { if (side.length > 1) out.push(`<path class="${face}" d="M${side.concat(other.reverse()).map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L')}Z"/>`); side = []; other = [] }
     pts.forEach((p, i) => { const q = pts[Math.min(pts.length - 1, i + 1)], o = pts[Math.max(0, i - 1)]; let x = q[0] - o[0], y = q[1] - o[1]; const l = Math.hypot(x, y) || 1; x /= l; y /= l; if (i) L += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1])
@@ -28,10 +31,10 @@
     const s = $('.split'); if (s) { const o = s.getBoundingClientRect(), W = Math.max(13, Math.min(26, o.width / 40)), h1 = $('.hero h1').getBoundingClientRect(), right = o.width - Math.max(14, o.width * .035), clear = $('.hero .how').getBoundingClientRect().bottom - o.top, [l, r] = $$('.pair .ph-h').map((e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2 - o.left, b.top - o.top] })
       const top = (d) => [[right - W - d, -40], [right - d, (h1.top - o.top) * .8], [right - W * .3 - d * .4, clear - 60]], y = r[1], d = y - clear
       s.innerHTML = ribbon([...top(W * .5), [right - (right - r[0]) * .34, clear + d * .22], [l[0] + (r[0] - l[0]) * .62, clear + d * .5], [l[0] + (r[0] - l[0]) * .12, clear + d * .74], [l[0], l[1] + 30]], W, .4) + ribbon([...top(0), [right - (right - r[0]) * .5, clear + d * .52], [r[0], y + 30]], W, 1.9) }
-    // a sheet of paper: the ribbon slips behind it, comes out through a slit and ends loose
-    for (const t of $$('.thread')) { const w = t.clientWidth, h = t.clientHeight; if (!w) continue; const c = $('i', t).getBoundingClientRect(), v = $('.into', t.closest('.petal')), o = v.getBoundingClientRect(), W = w < 520 ? 10 : 15, x = c.left - o.left, y = c.top - o.top, P = [[.52, .3], [.48, .78], [.4, .86], [.31, .5], [.22, .14], [.16, .12], [.08, .6]].map((p) => [p[0] * w, p[1] * h]), z = W * .76
-      const S = []; for (let q = 0; q < 2; q++) for (let j = q ? 1 : 0; j <= 50; j++) { const m = j / 50, u = 1 - m; S.push([0, 1].map((a) => u ** 3 * P[q * 3][a] + 3 * u * u * m * P[q * 3 + 1][a] + 3 * u * m * m * P[q * 3 + 2][a] + m ** 3 * P[q * 3 + 3][a])) }
-      v.innerHTML = ribbon([[o.width + 20, -6], [o.width - (o.width - x) * .3, y * .3], [x + (o.width - x) * .22, y * .55], [x, y]], W, .3); $('svg', t).innerHTML = `<path fill="#2a121a" transform="translate(${S[0]}) rotate(30)" d="M${-z} 0Q0 ${-W * .16} ${z} 0Q0 ${W * .13} ${-z} 0Z"/>` + ribbon(S, W, 0, { turn: (q) => Math.cos(q * 4.15 - .1), cut: .8 }) }
+    // a sheet of paper: one ribbon comes over its top edge and ends loose across the sheet, as on both websites
+    for (const e of $$('.thread')) { const b = e.getBoundingClientRect(); if (!b.width) continue; const v = $('.into', e.closest('.petal')), o = v.getBoundingClientRect(), W = b.width < 520 ? 10 : 15, at = (x, y) => [b.left - o.left + x * b.width, b.top - o.top + y * b.height], c = at(.6, 0)
+      const P = [[o.width + 20, -6], [o.width - (o.width - c[0]) * .3, c[1] * .42], c, at(.42, .72), at(.19, .26), at(.065, .6)], S = arcs(P), edge = long(S.slice(0, 81)) / long(S)
+      v.innerHTML = ribbon(S, W, 0, { cut: .8, turn: (q) => Math.cos(q < edge ? (q - edge) * 5 : (q - edge) / (1 - edge) * 3.75) }) }
   }
   draw(); document.fonts?.ready.then(draw); let w = innerWidth; new ResizeObserver(draw).observe(document.body); addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; draw() } })
 })()

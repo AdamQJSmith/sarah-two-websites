@@ -217,7 +217,7 @@ html:not(.js) .wall,html:not(.js) .rnav,html:not(.js) .pickb,html:not(.js) .copy
 /* ---------- the letter ---------- */
 .book .wrap{max-width:74rem}.book h2{margin-bottom:.25em}.book .lead{max-width:17em}.book h2,.book .lead{position:relative;z-index:3}
 .letter{position:relative;background:var(--foam);padding:clamp(4.2rem,8vw,6rem) clamp(1.1rem,5vw,4.5rem) clamp(1.8rem,4vw,3.4rem);margin-top:clamp(4.5rem,8vw,6.5rem);transform:rotate(-.6deg);z-index:3}
-.thread{position:absolute;inset:0 0 auto;height:clamp(4.2rem,8vw,6rem);pointer-events:none}.thread i{position:absolute;left:52%;top:30%}.thread svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.thread .slit{fill:#2a121a}
+.thread{position:absolute;inset:0 0 auto;height:clamp(4.2rem,8vw,6rem);pointer-events:none}.ribbon[data-rb=book]{z-index:4}
 .kinds{border:0;padding:0;margin:0 0 1.7rem;display:flex;flex-wrap:wrap;gap:.45rem}.kinds legend{padding:0;margin-bottom:.55rem;font-weight:500}
 .kinds label{position:relative;cursor:pointer}.kinds input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.kinds span{display:block;padding:.62em 1em;border:2px solid var(--ink);font-weight:500;line-height:1.15}.kinds input:checked+span{background:var(--ribbon);border-color:var(--ribbon);color:#fff;font-weight:700}.kinds input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
 .letter .body{font:400 clamp(1.4rem,1.1rem + 1.25vw,2.05rem)/1.85 var(--disp)}.letter .body p{max-width:none;margin:0 0 .35em;text-wrap:wrap}
